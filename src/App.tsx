@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { formatPrice, products } from "./data/products";
 import AddToCartButton from "./components/AddToCartButton";
+import ThemeToggle from "./components/ThemeToggle";
 import TableIllustration from "./TableIllustration";
 
 export default function App() {
@@ -15,10 +16,13 @@ export default function App() {
     <>
       <header className="header">
         <span className="logo">Столовая&nbsp;лавка</span>
-        <div className="cart" aria-live="polite">
-          <span aria-hidden="true">🛒</span>
-          <b>{count}</b>
-          {count > 0 && <span className="cart-total">{formatPrice(total)}</span>}
+        <div className="header-actions">
+          <div className="cart" aria-live="polite">
+            <span aria-hidden="true">🛒</span>
+            <b>{count}</b>
+            {count > 0 && <span className="cart-total">{formatPrice(total)}</span>}
+          </div>
+          <ThemeToggle />
         </div>
       </header>
 
