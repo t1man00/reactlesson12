@@ -1,0 +1,226 @@
+/* Mobile first: базовые стили — для телефона, шире — через min-width */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #f6f3ee;
+  --surface: #fff;
+  --text: #25221e;
+  --muted: #7a736a;
+  --accent: #b5672f;
+  --accent-dark: #96521f;
+  --radius: 14px;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--surface);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+}
+
+.logo {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.cart {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cart-total {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.hero {
+  padding: 24px 16px 8px;
+}
+
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.hero p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  padding: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.card-image {
+  position: relative;
+  padding: 12px 24px 0;
+  background: #ece6dc;
+}
+
+.card-image svg {
+  display: block;
+  width: 100%;
+  max-height: 200px;
+}
+
+.badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.card-body h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.specs {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.specs div {
+  display: flex;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.specs dt {
+  min-width: 72px;
+  color: var(--muted);
+}
+
+.specs dd {
+  margin: 0;
+}
+
+.buy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.price {
+  display: flex;
+  flex-direction: column;
+}
+
+.price b {
+  font-size: 1.2rem;
+}
+
+.price s {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+button {
+  min-height: 44px; /* удобная зона касания */
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--accent-dark);
+}
+
+.footer {
+  padding: 24px 16px 32px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+@media (min-width: 600px) {
+  .hero,
+  .grid {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .header {
+    padding: 14px max(24px, calc((100% - 1100px) / 2));
+  }
+
+  .hero,
+  .grid {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
