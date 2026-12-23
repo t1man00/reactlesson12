@@ -14,6 +14,16 @@ export interface Car {
   pricePerDay: number;
   oldPricePerDay?: number;
   badge?: string;
+  /**
+   * Периоды, когда машина в резерве (бронь других клиентов).
+   * Дни считаются от сегодня: 0 — сегодня, 3 — четвёртый день. Границы включительно.
+   */
+  reservations?: Reservation[];
+}
+
+export interface Reservation {
+  from: number;
+  to: number;
 }
 
 export const cars: Car[] = [
@@ -42,6 +52,7 @@ export const cars: Car[] = [
     fuel: "Бензин",
     pricePerDay: 24900,
     badge: "Хит",
+    reservations: [{ from: 3, to: 3 }], // занята только 4-й день
   },
   {
     id: 3,
@@ -54,6 +65,7 @@ export const cars: Car[] = [
     seats: 7,
     fuel: "Дизель",
     pricePerDay: 54900,
+    reservations: [{ from: 2, to: 4 }],
   },
   {
     id: 4,
@@ -68,6 +80,7 @@ export const cars: Car[] = [
     pricePerDay: 44900,
     oldPricePerDay: 49900,
     badge: "−10%",
+    reservations: [{ from: 7, to: 9 }],
   },
   {
     id: 5,
@@ -81,13 +94,31 @@ export const cars: Car[] = [
     fuel: "Электро",
     pricePerDay: 39900,
     badge: "Новинка",
+    reservations: [{ from: 10, to: 12 }],
   },
 ];
 
 export const formatPrice = (value: number) =>
   new Intl.NumberFormat("ru-KZ").format(value) + " ₸";
 
-export const MAX_DAYS = 30;
+/** На сколько дней вперёд (включая сегодня) можно выбрать даты */
+export const HORIZON_DAYS = 28;
+
+/** Машина в резерве в этот день? */
+export const isReserved = (car: Car, day: number) =>
+  car.reservations?.some((r) => day >= r.from && day <= r.to) ?? false;
+
+/** Есть ли чужая бронь внутри периода [from, to] */
+export const hasReservation = (car: Car, from: number, to: number) =>
+  car.reservations?.some((r) => r.from <= to && r.to >= from) ?? false;
+
+/** Первый свободный день — с него начинается выбор по умолчанию */
+export const firstFreeDay = (car: Car) => {
+  for (let day = 0; day < HORIZON_DAYS; day++) {
+    if (!isReserved(car, day)) return day;
+  }
+  return 0;
+};
 
 /** Склонение: 1 сутки, 2 суток, 5 суток */
 export const formatDays = (n: number) => {

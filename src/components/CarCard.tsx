@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { type Car, formatDays, formatPrice } from "../data/cars";
+import { type Car, firstFreeDay, formatDays, formatPrice } from "../data/cars";
+import { formatRange } from "../lib/dates";
 import CarIllustration from "../CarIllustration";
 import BookButton from "./BookButton";
-import DaysStepper from "./DaysStepper";
+import RentalCalendar from "./RentalCalendar";
 
 interface Props {
   car: Car;
@@ -13,12 +14,18 @@ interface Props {
 }
 
 export default function CarCard({ car, bookedDays, onBook, onCancel }: Props) {
-  const [days, setDays] = useState(bookedDays ?? 1);
-  const booked = bookedDays !== undefined;
+  const [range, setRange] = useState(() => {
+    const first = firstFreeDay(car);
+    return { start: first, end: first };
+  });
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
-  const changeDays = (next: number) => {
-    setDays(next);
-    if (booked) onBook(next); // пересчитываем уже созданную бронь
+  const booked = bookedDays !== undefined;
+  const days = range.end - range.start + 1;
+
+  const changeRange = (start: number, end: number) => {
+    setRange({ start, end });
+    if (booked) onBook(end - start + 1); // пересчитываем уже созданную бронь
   };
 
   return (
@@ -55,11 +62,25 @@ export default function CarCard({ car, bookedDays, onBook, onCancel }: Props) {
             </b>
             {car.oldPricePerDay && <s>{formatPrice(car.oldPricePerDay)}</s>}
           </div>
+
+          <button
+            type="button"
+            className="date-toggle"
+            aria-expanded={calendarOpen}
+            onClick={() => setCalendarOpen((open) => !open)}
+          >
+            <span>📅 {formatRange(range.start, range.end)}</span>
+            <span aria-hidden="true">{calendarOpen ? "▴" : "▾"}</span>
+          </button>
+
+          {calendarOpen && (
+            <RentalCalendar car={car} start={range.start} end={range.end} onChange={changeRange} />
+          )}
+
           <div className="rent-total">
             Итого за {formatDays(days)}: <b>{formatPrice(car.pricePerDay * days)}</b>
           </div>
           <div className="rent-actions">
-            <DaysStepper value={days} onChange={changeDays} />
             <BookButton booked={booked} onBook={() => onBook(days)} onCancel={onCancel} />
           </div>
         </div>
