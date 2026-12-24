@@ -1,57 +1,33 @@
-import { useState } from "react";
-import { cars, formatPrice } from "./data/cars";
-import CarCard from "./components/CarCard";
-import ThemeToggle from "./components/ThemeToggle";
+import CarList from "./components/CarList";
+import Footer from "./components/Footer";
+import Header from "./components/Header";
+import Hero from "./components/Hero";
+import Section from "./components/Section";
+import { cars } from "./data/cars";
+import { useBookings } from "./hooks/useBookings";
+
+const newCars = cars.filter((car) => car.isNew);
+const expensiveCars = cars.filter((car) => car.pricePerDay > 30_000);
 
 export default function App() {
-  // id машины → сколько суток забронировано
-  const [bookings, setBookings] = useState<Record<number, number>>({});
-
-  const book = (id: number, days: number) => setBookings((b) => ({ ...b, [id]: days }));
-
-  const cancel = (id: number) =>
-    setBookings((b) => {
-      const { [id]: _removed, ...rest } = b;
-      return rest;
-    });
-
-  const count = Object.keys(bookings).length;
-  const total = cars.reduce((sum, c) => sum + c.pricePerDay * (bookings[c.id] ?? 0), 0);
+  const rental = useBookings(cars);
 
   return (
     <>
-      <header className="header">
-        <span className="logo">Авто&nbsp;на&nbsp;сутки</span>
-        <div className="header-actions">
-          <div className="cart" aria-live="polite">
-            <span aria-hidden="true">🚗</span>
-            <b>{count}</b>
-            {count > 0 && <span className="cart-total">{formatPrice(total)}</span>}
-          </div>
-          <ThemeToggle />
-        </div>
-      </header>
-
+      <Header count={rental.count} total={rental.total} />
       <main>
-        <section className="hero">
-          <h1>Аренда авто на сутки</h1>
-          <p>Пять машин на любой случай: от экономичного хэтчбека до минивэна на девять мест. Цены в тенге за сутки.</p>
-        </section>
-
-        <section className="grid" aria-label="Каталог автомобилей">
-          {cars.map((car) => (
-            <CarCard
-              key={car.id}
-              car={car}
-              bookedDays={bookings[car.id]}
-              onBook={(days) => book(car.id, days)}
-              onCancel={() => cancel(car.id)}
-            />
-          ))}
-        </section>
+        <Hero />
+        <Section title="Новинки">
+          <CarList cars={newCars} rental={rental} />
+        </Section>
+        <Section title="Все машины">
+          <CarList cars={cars} rental={rental} />
+        </Section>
+        <Section title="Дороже 30 тысяч">
+          <CarList cars={expensiveCars} rental={rental} />
+        </Section>
       </main>
-
-      <footer className="footer">© Авто на сутки · демо-данные</footer>
+      <Footer />
     </>
   );
 }

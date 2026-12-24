@@ -1,4 +1,4 @@
-import type { CarKind } from "./data/cars";
+import type { CarKind } from "../types";
 
 interface Props {
   kind: CarKind;

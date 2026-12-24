@@ -1,32 +1,27 @@
 import { useState } from "react";
-import { type Car, firstFreeDay, formatDays, formatPrice } from "../data/cars";
+import type { Car, DateRange } from "../types";
+import { formatDays, formatPrice } from "../lib/format";
 import { formatRange } from "../lib/dates";
-import CarIllustration from "../CarIllustration";
+import CarIllustration from "./CarIllustration";
 import BookButton from "./BookButton";
 import RentalCalendar from "./RentalCalendar";
 
 interface Props {
   car: Car;
+  /** Выбранный период аренды */
+  range: DateRange;
   /** Сколько суток забронировано; undefined — машина не забронирована */
   bookedDays?: number;
+  onRangeChange: (start: number, end: number) => void;
   onBook: (days: number) => void;
   onCancel: () => void;
 }
 
-export default function CarCard({ car, bookedDays, onBook, onCancel }: Props) {
-  const [range, setRange] = useState(() => {
-    const first = firstFreeDay(car);
-    return { start: first, end: first };
-  });
+export default function CarCard({ car, range, bookedDays, onRangeChange, onBook, onCancel }: Props) {
   const [calendarOpen, setCalendarOpen] = useState(false);
 
   const booked = bookedDays !== undefined;
   const days = range.end - range.start + 1;
-
-  const changeRange = (start: number, end: number) => {
-    setRange({ start, end });
-    if (booked) onBook(end - start + 1); // пересчитываем уже созданную бронь
-  };
 
   return (
     <article className={booked ? "card is-booked" : "card"}>
@@ -35,7 +30,7 @@ export default function CarCard({ car, bookedDays, onBook, onCancel }: Props) {
         <CarIllustration kind={car.kind} color={car.color} />
       </div>
       <div className="card-body">
-        <h2>{car.name}</h2>
+        <h3>{car.name}</h3>
         <p className="desc">{car.description}</p>
         <dl className="specs">
           <div>
@@ -74,7 +69,7 @@ export default function CarCard({ car, bookedDays, onBook, onCancel }: Props) {
           </button>
 
           {calendarOpen && (
-            <RentalCalendar car={car} start={range.start} end={range.end} onChange={changeRange} />
+            <RentalCalendar car={car} start={range.start} end={range.end} onChange={onRangeChange} />
           )}
 
           <div className="rent-total">

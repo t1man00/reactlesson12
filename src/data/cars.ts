@@ -1,30 +1,4 @@
-export type CarKind = "compact" | "sedan" | "suv" | "van" | "electric";
-
-export interface Car {
-  id: number;
-  name: string;
-  kind: CarKind;
-  color: string;
-  description: string;
-  year: number;
-  transmission: string;
-  seats: number;
-  fuel: string;
-  /** Цена за сутки, ₸ */
-  pricePerDay: number;
-  oldPricePerDay?: number;
-  badge?: string;
-  /**
-   * Периоды, когда машина в резерве (бронь других клиентов).
-   * Дни считаются от сегодня: 0 — сегодня, 3 — четвёртый день. Границы включительно.
-   */
-  reservations?: Reservation[];
-}
-
-export interface Reservation {
-  from: number;
-  to: number;
-}
+import type { Car } from "../types";
 
 export const cars: Car[] = [
   {
@@ -94,36 +68,7 @@ export const cars: Car[] = [
     fuel: "Электро",
     pricePerDay: 39900,
     badge: "Новинка",
+    isNew: true,
     reservations: [{ from: 10, to: 12 }],
   },
 ];
-
-export const formatPrice = (value: number) =>
-  new Intl.NumberFormat("ru-KZ").format(value) + " ₸";
-
-/** На сколько дней вперёд (включая сегодня) можно выбрать даты */
-export const HORIZON_DAYS = 28;
-
-/** Машина в резерве в этот день? */
-export const isReserved = (car: Car, day: number) =>
-  car.reservations?.some((r) => day >= r.from && day <= r.to) ?? false;
-
-/** Есть ли чужая бронь внутри периода [from, to] */
-export const hasReservation = (car: Car, from: number, to: number) =>
-  car.reservations?.some((r) => r.from <= to && r.to >= from) ?? false;
-
-/** Первый свободный день — с него начинается выбор по умолчанию */
-export const firstFreeDay = (car: Car) => {
-  for (let day = 0; day < HORIZON_DAYS; day++) {
-    if (!isReserved(car, day)) return day;
-  }
-  return 0;
-};
-
-/** Склонение: 1 сутки, 2 суток, 5 суток */
-export const formatDays = (n: number) => {
-  const mod10 = n % 10;
-  const mod100 = n % 100;
-  if (mod10 === 1 && mod100 !== 11) return `${n} сутки`;
-  return `${n} суток`;
-};

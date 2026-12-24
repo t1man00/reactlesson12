@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { type Car, HORIZON_DAYS, hasReservation, isReserved } from "../data/cars";
+import type { Car } from "../types";
+import { HORIZON_DAYS, hasReservation, isReserved } from "../lib/reservations";
 import { dateAt, formatFull, formatMonthShort, formatMonths, leadingBlanks } from "../lib/dates";
 
 interface Props {
